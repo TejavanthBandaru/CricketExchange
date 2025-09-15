@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ce-bg:#0A1929; --ce-bg-2:#0B2236; --ce-card:#0F2436; --ce-border:#1C3347;
+      --ce-text:#E9F1FF; --ce-accent:#FF6B35; --ce-accent-2:#FF9E6D;
+    }
+    
+    /* ===== Fix horizontal overflow + responsive nav ===== */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;              /* kill horizontal scroll */
+    }
+
+    /* Keep images/icons from stretching the layout */
+    img, svg, video, canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Constrain page sections to the viewport */
+    header, .hero, .section {
+      width: 100%;
+    }
+
+    /* Safer container width on narrow screens */
+    .container {
+      width: 100%;
+      max-width: 1200px;               /* reduce from 1600 to avoid edge cases */
+      margin-inline: auto;
+      padding-inline: 16px;
+    }
+
+    /* Make the top nav wrap instead of pushing the page wider */
+    .header-container {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-main {
+      display: flex;
+      flex-wrap: wrap;                 /* wrap to next line if needed */
+      gap: 8px;
+    }
+
+    .nav-link {
+      padding: 10px 14px;              /* slightly smaller pads so it fits */
+      white-space: nowrap;             /* keep labels compact */
+    }
+
+    /* Keep action buttons from pushing horizontally */
+    .user-actions {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;               /* pushes to the right without overflow */
+    }
+
+    /* Tighten big headline on small screens */
+    .hero-title {
+      word-break: break-word;
+    }
+
+    /* ---- Fix horizontal overflow from the bell's red badge ---- */
+    .action-btn { position: relative; }                  /* ensure proper anchor */
+    .notification-badge{
+      right: 0;                                          /* was -5px (caused overflow) */
+      top: 0;
+      transform: translate(35%, -35%);                   /* visually offset but stays inside */
+    }
+
+    /* Extra safety: prevent any other accidental overflow on smaller screens */
+    html, body { overflow-x: hidden; }
+    .header-container { flex-wrap: wrap; }
+    .nav-main { flex-wrap: wrap; gap: 8px; }
+
+    /* Some browsers create overflow with fixed backgrounds; disable on laptops/tablets */
+    @media (max-width: 1600px){
+      body { background-attachment: scroll; }
+    }
+
+    .notification-badge { transform: translate(25%, -35%); }  /* tighter */
+
+    /* Focus styles for accessibility */
+    a:focus, button:focus { outline: 2px solid var(--ce-accent); outline-offset: 2px; }
+
+    /* Hide empty sections */
+    .hidden{ display:none !important; }
+
+    /* Existing .grid uses 1.1fr .9fr. Stack on small screens */
+    @media (max-width: 768px){
+      .grid{ grid-template-columns: 1fr !important; }
+    }
+
+    /* Responsive steps */
+    @media (max-width: 1200px) {
+      .logo-text h1 { font-size: 28px; }
+    }
+
+    @media (max-width: 992px) {
+      .nav-main { justify-content: flex-start; }
+    }
+
+    @media (max-width: 768px) {
+      /* grid the nav into chunks to avoid overflow */
+      .nav-main {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .nav-link { justify-content: center; }
+    }
+
+    a{color:inherit;text-decoration:none}
+    body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,var(--ce-bg),var(--ce-bg-2));color:var(--ce-text)}
+    .container{width:92%;max-width:1100px;margin:0 auto;padding:0 12px}
+    header{background:rgba(10,25,41,.9);border-bottom:1px solid rgba(255,255,255,.08)}
+    .header-container{display:flex;justify-content:space-between;align-items:center;padding:14px 0;flex-wrap:wrap;gap:8px}
+    nav{display:flex;gap:8px;flex-wrap:wrap}
+    .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;color:#fff;text-decoration:none;background:rgba(28,83,115,.18)}
+    .pill:hover{border-color:rgba(255,107,53,.40);color:var(--ce-accent-2)}
+    .banner{background:linear-gradient(90deg,rgba(255,107,53,.15),transparent),radial-gradient(1200px 300px at 0% 0%,rgba(28,83,115,.3),transparent)}
+    .banner-inner{display:flex;gap:16px;align-items:center;padding:24px 0}
+    .logo{width:56px;height:56px;border-radius:14px;background:#0f2030;display:flex;align-items:center;justify-content:center;font-weight:800;object-fit:cover;}
+    .hgroup{display:flex;flex-direction:column}
+    h1{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:800}
+    .chips{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+    .chip{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:12px;background:rgba(255,255,255,.06)}
+    main{padding:18px 0}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+    .card{background:var(--ce-card);border:1px solid var(--ce-border);border-radius:14px;padding:16px}
+    .section-title{font-weight:700;margin-bottom:10px}
+    .fixture-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .match-card{display:block;color:var(--ce-text);background:var(--ce-card);border:1px solid var(--ce-border);border-radius:14px;padding:12px;transition:transform .18s,border-color .18s}
+    .match-card:hover{transform:translateY(-1px);border-color:rgba(255,107,53,.45)}
+    .match-header{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .meta-badge,.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--ce-border);border-radius:999px;padding:4px 10px;font-size:12px}
+    .two{display:flex;gap:10px;margin-top:8px}
+    .team{flex:1}
+    .team-name{font-weight:600}
+    .team-score{opacity:.9}
+    .tabs{display:flex;gap:8px;margin:8px 0 12px}
+    .tab{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 10px;cursor:pointer}
+    .tab.active{border-color:rgba(255,107,53,.55);color:var(--ce-accent-2)}
+  </style>
+</head>
+<body>
+<script>
+  // Injected by Flask route; empty {} if not available
+  window.__TOURNAMENT__ = {{ tournament_json|safe if tournament_json is not none else '{}' }};
+  window.__CID__ = "{{ cid }}";
+</script>
+
+<!-- Shared Header -->
+<div id="app-header"></div>
+
+<section class="banner">
+  <div class="container banner-inner">
+    <img id="compLogo" class="logo" alt="Tournament logo" />
+    <div class="hgroup">
+      <h1 id="compTitle">Tournament</h1>
+      <div class="chips" id="compChips"></div>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <div class="grid">
+    <div>
+      <div class="tabs">
+        <div class="tab active" data-tab="upcoming">Upcoming</div>
+        <div class="tab" data-tab="live">Live</div>
+        <div class="tab" data-tab="previous">Finished</div>
+      </div>
+      <div id="fixtures" class="fixture-list"></div>
+    </div>
+    <aside>
+      <div class="card">
+        <div class="section-title">About</div>
+        <div id="about">
+          <div style="opacity:.9">Loading…</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+/* ===== utility ===== */
+function el(q){ return document.querySelector(q); }
+function $el(tag, cls){ const n=document.createElement(tag); if(cls) n.className=cls; return n; }
+
+/* ===== DOM targets you already have in the page =====
+   #compTitle, #compChips, #fixtures (container), #aboutBox (sidebar box)  */
+const cid    = "{{ cid }}";
+const boot   = (window.__TOURNAMENT__ && Object.keys(window.__TOURNAMENT__).length) ? window.__TOURNAMENT__ : null;
+
+/* ===== renderer ===== */
+function renderTournament(data){
+  try{
+    if(!data || data.ok === false){
+      throw new Error(data && data.error ? data.error : "No data");
+    }
+    const c = data.competition || {};
+    const counts = data.counts || {live:0,upcoming:0,previous:0};
+    const fx = data.fixtures || {live:[], upcoming:[], previous:[]};
+
+    // Header title/logo
+    const title = c.title || ("Tournament " + (c.cid || cid));
+    const logo  = c.logo || "";
+    if(el("#compTitle")) el("#compTitle").textContent = title;
+    if(logo && el("#compLogo")) { el("#compLogo").src = logo; el("#compLogo").style.display = "block"; }
+
+    // Chips: season, format, dates
+    if(el("#compChips")){
+      el("#compChips").innerHTML = "";
+      [["Season", c.season], ["Format", c.format], ["Start", c.start_date], ["End", c.end_date]]
+        .filter(([,v]) => v)
+        .forEach(([k,v])=>{
+          const chip=$el("span","chip"); chip.textContent = `${k}: ${v}`;
+          el("#compChips").appendChild(chip);
+        });
+    }
+
+    // About box
+    if(el("#about")){
+      el("#about").innerHTML = "";
+      const p=$el("p"); p.style.opacity=".85";
+      p.textContent = title + (c.season ? (" • " + c.season) : "") + (c.format ? (" • " + c.format) : "");
+      el("#about").appendChild(p);
+    }
+
+    // Tabs counts (if you show them)
+    if(el("#tabUpcomingCnt")) el("#tabUpcomingCnt").textContent = counts.upcoming;
+    if(el("#tabLiveCnt"))     el("#tabLiveCnt").textContent = counts.live;
+    if(el("#tabPrevCnt"))     el("#tabPrevCnt").textContent = counts.previous;
+
+    // Render fixture cards
+    const container = el("#fixtures");
+    if(container){
+      container.innerHTML = "";
+      const active = (document.querySelector(".tab.active")?.dataset.tab) || "upcoming";
+      const list = (active==="live") ? fx.live : (active==="finished" ? fx.previous : fx.upcoming);
+
+      if(!list || list.length === 0){
+        const empty=$el("div","card"); empty.style.padding="16px";
+        empty.textContent = "No matches found for this section.";
+        container.appendChild(empty);
+      } else {
+        const grid = $el("div","fixture-list");
+        list.forEach(m=>{
+          const card=$el("a","match-card");
+          card.href = `/dashboard?match_id=${encodeURIComponent(m.mid)}`;
+          const head=$el("div","match-header");
+          const l=$el("span","meta-badge"); l.textContent = (m.subtitle || m.status || "").trim();
+          const d=$el("span","meta-badge"); d.textContent = (m.datestart || "").slice(0,16).replace("T"," ");
+          head.appendChild(l); head.appendChild(d);
+          const two=$el("div","two");
+          const t1=$el("div","team"); t1.innerHTML=`<div class="team-name">${(m.teams?.a)||""}</div><div class="team-score">${(m.scores?.a)||""}</div>`;
+          const t2=$el("div","team"); t2.innerHTML=`<div class="team-name">${(m.teams?.b)||""}</div><div class="team-score">${(m.scores?.b)||""}</div>`;
+          two.appendChild(t1); two.appendChild(t2);
+          card.appendChild(head); card.appendChild(two);
+          grid.appendChild(card);
+        });
+        container.appendChild(grid);
+      }
+    }
+  } catch(err){
+    console.error("renderTournament error:", err);
+    const about = el("#about"); if(about){ about.textContent = "Failed to load tournament: " + err.message; }
+    const fixtures = el("#fixtures"); if(fixtures){ fixtures.innerHTML = "<div class='card' style='padding:16px'>Unable to load fixtures. Try refreshing.</div>"; }
+  }
+}
+
+/* ===== tab switching ===== */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    // re-render with current data set:
+    const data = (window.__TOURNAMENT__ && Object.keys(window.__TOURNAMENT__).length) ? window.__TOURNAMENT__ : null;
+    if(data) renderTournament(data);
+  });
+});
+
+/* ===== bootstrap: use injected JSON first, fallback to fetch ===== */
+(async ()=>{
+  try{
+    if(boot && boot.ok){
+      window.__TOURNAMENT__ = boot;
+      renderTournament(boot);
+    } else {
+      const r = await fetch(`/api/tournament/${encodeURIComponent(cid)}`);
+      const j = await r.json();
+      window.__TOURNAMENT__ = j;
+      renderTournament(j);
+    }
+  } catch(e){
+    console.error("load failed:", e);
+    if(document.querySelector("#about")) document.querySelector("#about").textContent = "Load failed.";
+  }
+})();
+</script>
+
+<script src="/static/header.js" defer></script>
+</body>
+</html>

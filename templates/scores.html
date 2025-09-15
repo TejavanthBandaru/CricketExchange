@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Exchange | Scores</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/theme.css">
+    <style>
+        :root {
+            --primary: #1c5373;
+            --accent: #ff6b35;
+            --accent-light: #ff9e7d;
+            --light: #ffffff;
+            --dark: #0a1929;
+            --darker: #061220;
+            --card-bg: rgba(28, 83, 115, 0.15);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --success: #22c55e;
+            --success-ink: #d1fae5;
+            --team1-color: var(--accent-light);
+            --team2-color: #82c7ff;
+            
+            /* ——— CE theme polish for Tournament cards ——— */
+            --ce-bg:#0A1929;         /* page bg */
+            --ce-bg-2:#0B2236;       /* subtle contrast */
+            --ce-card:#0F2436;       /* card bg */
+            --ce-border:#1C3347;     /* card border */
+            --ce-text:#E9F1FF;       /* text */
+            --ce-accent:#FF6B35;     /* orange */
+            --ce-accent-2:#FF9E6D;   /* orange light */
+        }
+        
+        /* ===== Fix horizontal overflow + responsive nav ===== */
+        html, body {
+          max-width: 100%;
+          overflow-x: hidden;              /* kill horizontal scroll */
+        }
+
+        /* Keep images/icons from stretching the layout */
+        img, svg, video, canvas {
+          max-width: 100%;
+          height: auto;
+          display: block;
+        }
+
+        /* Constrain page sections to the viewport */
+        header, .hero, .section {
+          width: 100%;
+        }
+
+        /* Safer container width on narrow screens */
+        .container {
+          width: 100%;
+          max-width: 1200px;               /* reduce from 1600 to avoid edge cases */
+          margin-inline: auto;
+          padding-inline: 16px;
+        }
+
+        /* Make the top nav wrap instead of pushing the page wider */
+        .header-container {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+
+        .nav-main {
+          display: flex;
+          flex-wrap: wrap;                 /* wrap to next line if needed */
+          gap: 8px;
+        }
+
+        .nav-link {
+          padding: 10px 14px;              /* slightly smaller pads so it fits */
+          white-space: nowrap;             /* keep labels compact */
+        }
+
+        /* Keep action buttons from pushing horizontally */
+        .user-actions {
+          display: flex;
+          gap: 10px;
+          margin-left: auto;               /* pushes to the right without overflow */
+        }
+
+        /* Tighten big headline on small screens */
+        .hero-title {
+          word-break: break-word;
+        }
+
+        /* ---- Fix horizontal overflow from the bell's red badge ---- */
+        .action-btn { position: relative; }                  /* ensure proper anchor */
+        .notification-badge{
+          right: 0;                                          /* was -5px (caused overflow) */
+          top: 0;
+          transform: translate(35%, -35%);                   /* visually offset but stays inside */
+        }
+
+        /* Extra safety: prevent any other accidental overflow on smaller screens */
+        html, body { overflow-x: hidden; }
+        .header-container { flex-wrap: wrap; }
+        .nav-main { flex-wrap: wrap; gap: 8px; }
+
+        /* Some browsers create overflow with fixed backgrounds; disable on laptops/tablets */
+        @media (max-width: 1600px){
+          body { background-attachment: scroll; }
+        }
+
+        .notification-badge { transform: translate(25%, -35%); }  /* tighter */
+
+        /* Focus styles for accessibility */
+        a:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* Hide empty sections */
+        .hidden{ display:none !important; }
+
+        /* --- Global overflow safety --- */
+        html, body { max-width: 100%; overflow-x: hidden; }
+
+        /* --- Hamburger --- */
+        .menu-toggle{
+          display:none; border:1px solid var(--card-border); background:var(--glass, rgba(255,255,255,.06));
+          color:inherit; border-radius:10px; padding:8px 12px; cursor:pointer;
+        }
+        .menu-toggle i{ font-size:18px; }
+
+        /* Keep badge from pushing layout wider */
+        .action-btn{ position:relative; }
+        .notification-badge{ right:0; top:0; transform: translate(25%,-35%); }
+
+        /* Wrap long navs gracefully */
+        .header-container{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .nav-main{ display:flex; flex-wrap:wrap; gap:8px; }
+
+        /* Mobile menu pattern */
+        @media (max-width: 768px){
+          .menu-toggle{ display:inline-flex; align-items:center; }
+          .nav-main{ display:none; width:100%; flex-direction:column; gap:6px; }
+          .nav-main.open{ display:flex; }
+          .user-actions{ margin-left:auto; } /* prevent overflow */
+        }
+
+        /* Responsive steps */
+        @media (max-width: 1200px) {
+          .logo-text h1 { font-size: 28px; }
+        }
+
+        @media (max-width: 992px) {
+          .nav-main { justify-content: flex-start; }
+        }
+
+        @media (max-width: 768px) {
+          /* grid the nav into chunks to avoid overflow */
+          .nav-main {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+          .nav-link { justify-content: center; }
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Poppins', sans-serif; background: linear-gradient(135deg, var(--dark), var(--darker)); color:var(--light); }
+        .container { width:100%; max-width:1200px; margin-inline:auto; padding-inline:16px; }
+
+        header { background: rgba(10, 25, 41, 0.85); backdrop-filter: blur(10px); padding: 12px 0; position: sticky; top:0; z-index:100; border-bottom:1px solid rgba(28,83,115,0.3); }
+        .header-container { display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 8px; }
+        .logo { display:flex; align-items:center; gap:10px; }
+        .logo-icon { width:36px; height:36px; background:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; }
+        .logo-icon i { color:#fff; }
+        .brand { font-weight:800; font-family:'Montserrat', sans-serif; letter-spacing:0.3px; }
+        .nav-main { display:flex; gap:8px; align-items:center; flex-wrap: wrap; }
+        .topnav-pill { display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:rgba(255,255,255,0.92); border:1px solid var(--card-border); padding:8px 12px; border-radius:999px; background: rgba(28,83,115,0.18); font-weight:600; font-size:14px; }
+        .topnav-pill:hover, .topnav-pill.active { color: var(--accent-light); border-color: rgba(255,107,53,0.35); }
+
+        /* Sticky subnav */
+        .subnav { position: sticky; top:56px; z-index: 90; background: rgba(10, 25, 41, 0.75); border-bottom: 1px solid var(--card-border); backdrop-filter: blur(8px); }
+        .subnav-container { display:flex; justify-content:space-between; align-items:center; padding:10px 0; }
+        .pill-group { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .subnav-pill { display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:rgba(255,255,255,0.9); border:1px solid var(--card-border); padding:8px 12px; border-radius:999px; background: rgba(28,83,115,0.18); font-weight:600; font-size:14px; }
+        .subnav-pill.active, .subnav-pill:hover { color: var(--accent-light); border-color: rgba(255,107,53,0.35); }
+        .pill-count { min-width:22px; height:22px; border-radius:999px; background: rgba(255,255,255,0.08); display:inline-flex; align-items:center; justify-content:center; font-size:12px; padding:0 6px; border:1px solid var(--card-border); }
+        .tools { display:flex; gap:10px; align-items:center; }
+        .search { height:34px; background: rgba(255,255,255,0.06); border:1px solid var(--card-border); border-radius:8px; color:#fff; padding:0 10px; }
+
+        .section { padding: 24px 0; }
+        .section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; }
+        .section-title { font-size: 22px; font-weight: 800; font-family:'Montserrat', sans-serif; }
+        .match-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+
+        .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.12), rgba(255,255,255,0.06)); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius:8px; }
+        @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+        .match-card { background: var(--card-bg); border:1px solid var(--card-border); border-radius: 12px; overflow:hidden; backdrop-filter: blur(10px); transition: transform .2s ease; cursor:pointer; }
+        .match-card:hover { transform: translateY(-4px); }
+        .match-header { display:flex; justify-content:space-between; align-items:center; padding: 12px 16px; background: rgba(10,25,41,0.5); border-bottom:1px solid var(--card-border); }
+        .status-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px; border:1px solid transparent; }
+        .status-finished { background: rgba(34,197,94,0.15); color: var(--success-ink); border-color: rgba(34,197,94,0.35); }
+        .status-scheduled { background: rgba(255,107,53,0.15); color: var(--accent-light); border-color: rgba(255,107,53,0.35); }
+        .meta-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+        .meta-badge { display:inline-flex; align-items:center; gap:6px; padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--card-border); background: rgba(255,255,255,0.06); opacity:0.9; }
+        .match-teams { padding: 16px; }
+        .team { display:flex; align-items:center; gap:12px; padding:6px 0; }
+        .team-logo { width:44px; height:44px; border-radius:50%; background: rgba(28,83,115,0.3); display:flex; align-items:center; justify-content:center; font-weight:800; }
+        .team-name { flex:1; }
+        .team-score { font-weight:600; font-size:18px; color: var(--accent-light); font-variant-numeric: tabular-nums; text-align:right; min-width: 90px; }
+        .team-score .score-value { letter-spacing: 0.2px; }
+        .team-score .overs { opacity: 0.75; font-weight: 600; font-size: 0.85em; margin-left: 6px; }
+        .match-info { padding: 12px 16px; background: rgba(10,25,41,0.5); border-top: 1px solid var(--card-border); font-size: 14px; opacity: 0.9; }
+        .result-line { margin-top: 6px; font-weight:700; font-size:13px; }
+        .result-win-team1 { color: var(--team1-color); }
+        .result-win-team2 { color: var(--team2-color); }
+        
+        /* ——— Modern Tournament Cards Design ——— */
+        a { color: inherit; text-decoration: none; }
+
+        .subnav-pill.active{
+          color: var(--ce-accent-2) !important;
+          border-color: rgba(255,107,53,.45) !important;
+        }
+
+        /* Modern Tournament Card Design */
+        .match-card{
+          display: block;
+          color: var(--ce-text);
+          background: linear-gradient(145deg, var(--ce-card), rgba(15, 36, 54, 0.8));
+          border: 1px solid var(--ce-border);
+          border-radius: 20px;
+          padding: 20px;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          position: relative;
+          overflow: hidden;
+          backdrop-filter: blur(10px);
+        }
+        
+        .match-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background: linear-gradient(90deg, var(--ce-accent), var(--ce-accent-2));
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+        
+        .match-card:hover{
+          transform: translateY(-8px) scale(1.02);
+          border-color: rgba(255, 107, 53, 0.6);
+          box-shadow: 
+            0 20px 40px rgba(0, 0, 0, 0.3),
+            0 0 0 1px rgba(255, 107, 53, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .match-card:hover::before {
+          opacity: 1;
+        }
+
+        /* Header row inside card */
+        .match-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 16px;
+        }
+        
+        .match-tournament {
+          font-weight: 700;
+          font-size: 16px;
+          line-height: 1.4;
+          flex: 1;
+        }
+
+        /* Enhanced badges */
+        .meta-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+          padding: 6px 12px;
+          font-size: 11px;
+          font-weight: 600;
+          opacity: 0.9;
+          transition: all 0.2s ease;
+        }
+        
+        .meta-badge:hover {
+          background: rgba(255, 107, 53, 0.15);
+          border-color: rgba(255, 107, 53, 0.3);
+          transform: scale(1.05);
+        }
+        
+        .status-badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        /* Modern tournament logo */
+        .team-logo {
+          width: 48px;
+          height: 48px;
+          border-radius: 12px;
+          background: linear-gradient(135deg, #112B3D, #1a3a52);
+          background-size: cover;
+          background-position: center;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 800;
+          color: var(--ce-text);
+          font-size: 14px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          transition: all 0.3s ease;
+        }
+        
+        .match-card:hover .team-logo {
+          transform: scale(1.1);
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Enhanced grid layout */
+        .match-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 24px;
+          padding: 8px 0;
+        }
+
+        /* Tournament card specific styles */
+        .tournament-card {
+          position: relative;
+        }
+        
+        .tournament-card .match-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+        }
+        
+        .tournament-info {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          width: 100%;
+        }
+        
+        .tournament-details {
+          flex: 1;
+        }
+        
+        .tournament-title {
+          font-size: 18px;
+          font-weight: 800;
+          color: var(--ce-text);
+          margin-bottom: 4px;
+          line-height: 1.3;
+        }
+        
+        .tournament-meta {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          margin-top: 8px;
+        }
+        
+        .tournament-stats {
+          display: flex;
+          gap: 12px;
+          margin-top: 16px;
+          padding-top: 16px;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          flex: 1;
+        }
+        
+        .stat-value {
+          font-size: 20px;
+          font-weight: 800;
+          color: var(--ce-accent-2);
+        }
+        
+        .stat-label {
+          font-size: 11px;
+          color: rgba(255, 255, 255, 0.7);
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        /* Enhanced search input */
+        .search {
+          height: 40px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+          color: #fff;
+          padding: 0 16px;
+          font-size: 14px;
+          transition: all 0.3s ease;
+          backdrop-filter: blur(10px);
+        }
+        
+        .search:focus {
+          outline: none;
+          border-color: var(--ce-accent);
+          background: rgba(255, 255, 255, 0.12);
+          box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+        }
+        
+        .search::placeholder {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Section title enhancement */
+        .section-title {
+          font-size: 28px;
+          font-weight: 900;
+          background: linear-gradient(135deg, var(--ce-text), var(--ce-accent-2));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          margin-bottom: 8px;
+        }
+
+        /* Loading skeleton improvements */
+        .skeleton {
+          background: linear-gradient(90deg, 
+            rgba(255, 255, 255, 0.06) 0%, 
+            rgba(255, 255, 255, 0.12) 50%, 
+            rgba(255, 255, 255, 0.06) 100%);
+          background-size: 200% 100%;
+          animation: shimmer 1.5s infinite;
+          border-radius: 12px;
+        }
+        
+        @keyframes shimmer {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+
+        /* Responsive improvements */
+        @media (max-width: 768px) {
+          .match-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+          }
+          
+          .match-card {
+            padding: 16px;
+          }
+          
+          .tournament-stats {
+            gap: 8px;
+          }
+          
+          .stat-value {
+            font-size: 18px;
+          }
+        }
+
+        /* ===== COMPREHENSIVE LIGHT THEME STYLES ===== */
+        body.light-theme {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0) !important;
+            color: #1a202c !important;
+        }
+
+        /* Header Light Theme */
+        body.light-theme header {
+            background: rgba(248, 250, 252, 0.95) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+        }
+
+        body.light-theme .logo-icon {
+            background: var(--accent) !important;
+        }
+
+        body.light-theme .brand {
+            color: #2d3748 !important;
+        }
+
+        body.light-theme .nav-main a {
+            color: #4a5568 !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            background: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        body.light-theme .nav-main a:hover,
+        body.light-theme .nav-main a.active {
+            color: var(--accent) !important;
+            border-color: rgba(255, 107, 53, 0.3) !important;
+            background: rgba(255, 107, 53, 0.1) !important;
+        }
+
+        body.light-theme .action-btn {
+            background: rgba(255, 255, 255, 0.8) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #4a5568 !important;
+        }
+
+        body.light-theme .action-btn:hover {
+            background: rgba(255, 107, 53, 0.1) !important;
+            border-color: rgba(255, 107, 53, 0.3) !important;
+            color: var(--accent) !important;
+        }
+
+        /* Subnav Light Theme */
+        body.light-theme .subnav {
+            background: rgba(248, 250, 252, 0.95) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+        }
+
+        body.light-theme .subnav-pill {
+            color: #4a5568 !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            background: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        body.light-theme .subnav-pill:hover,
+        body.light-theme .subnav-pill.active {
+            color: var(--accent) !important;
+            border-color: rgba(255, 107, 53, 0.3) !important;
+            background: rgba(255, 107, 53, 0.1) !important;
+        }
+
+        body.light-theme .pill-count {
+            background: rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #4a5568 !important;
+        }
+
+        /* Search Light Theme */
+        body.light-theme .search {
+            background: rgba(255, 255, 255, 0.8) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #1a202c !important;
+        }
+
+        body.light-theme .search::placeholder {
+            color: rgba(0, 0, 0, 0.6) !important;
+        }
+
+        /* Match Cards Light Theme */
+        body.light-theme .match-card {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #1a202c !important;
+        }
+
+        body.light-theme .match-card:hover {
+            border-color: rgba(255, 107, 53, 0.3) !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        body.light-theme .match-header {
+            background: rgba(0, 0, 0, 0.02) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+        }
+
+        body.light-theme .status-chip {
+            color: #1a202c !important;
+        }
+
+        body.light-theme .status-finished {
+            background: rgba(34, 197, 94, 0.15) !important;
+            color: #166534 !important;
+            border-color: rgba(34, 197, 94, 0.35) !important;
+        }
+
+        body.light-theme .status-scheduled {
+            background: rgba(255, 107, 53, 0.15) !important;
+            color: #c2410c !important;
+            border-color: rgba(255, 107, 53, 0.35) !important;
+        }
+
+        body.light-theme .meta-badge {
+            background: rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #4a5568 !important;
+        }
+
+        body.light-theme .team-name {
+            color: #1a202c !important;
+        }
+
+        body.light-theme .team-score {
+            color: #2d3748 !important;
+        }
+
+        body.light-theme .match-info {
+            color: #4a5568 !important;
+        }
+
+        /* Section Headers Light Theme */
+        body.light-theme .section-title {
+            color: #2d3748 !important;
+        }
+
+        /* Tournament Cards Light Theme */
+        body.light-theme .tournament-card .match-header {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+
+        body.light-theme .tournament-title {
+            color: #1a202c !important;
+        }
+
+        body.light-theme .tournament-meta {
+            color: #4a5568 !important;
+        }
+
+        /* Skeleton Loading Light Theme */
+        body.light-theme .skeleton {
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.06)) !important;
+        }
+
+        /* Theme Toggle Button Enhancement */
+        body.light-theme #themeToggle {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #4a5568 !important;
+        }
+
+        body.light-theme #themeToggle:hover {
+            background: rgba(255, 107, 53, 0.1) !important;
+            border-color: rgba(255, 107, 53, 0.3) !important;
+            color: var(--accent) !important;
+        }
+
+        /* Mobile Responsive Light Theme */
+        @media (max-width: 768px) {
+            body.light-theme .menu-toggle {
+                border: 1px solid rgba(0, 0, 0, 0.1) !important;
+                background: rgba(255, 255, 255, 0.8) !important;
+                color: #4a5568 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Shared Header -->
+    <div id="app-header"></div>
+
+    <div class="subnav">
+        <div class="container subnav-container">
+            <div class="pill-group">
+                <a href="/live" class="subnav-pill" id="pill-live"><i class="fas fa-fire"></i> Live <span class="pill-count" id="count-live">0</span></a>
+                <a href="/upcoming" class="subnav-pill" id="pill-upcoming"><i class="fas fa-calendar"></i> Upcoming <span class="pill-count" id="count-upcoming">0</span></a>
+                <a href="/previous" class="subnav-pill" id="pill-previous"><i class="fas fa-history"></i> Previous <span class="pill-count" id="count-previous">0</span></a>
+                <a href="/tournaments" class="subnav-pill" id="pill-tournaments">
+                    <i class="fas fa-trophy"></i> Tournaments
+                    <span class="pill-count" id="count-tournaments">0</span>
+                </a>
+            </div>
+            <div class="tools">
+                <input type="search" class="search" id="searchInput" placeholder="Search team or series" />
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <section class="section" id="section-live">
+            <div class="section-header">
+                <div class="section-title">Live Matches</div>
+            </div>
+            <div class="match-grid" id="liveMatchesContainer"></div>
+        </section>
+
+        <section class="section" id="section-upcoming">
+            <div class="section-header">
+                <div class="section-title">Upcoming Matches</div>
+            </div>
+            <div class="match-grid" id="upcomingMatchesContainer"></div>
+        </section>
+
+        <section class="section" id="section-previous">
+            <div class="section-header">
+                <div class="section-title">Previous Matches</div>
+            </div>
+            <div class="match-grid" id="previousMatchesContainer"></div>
+        </section>
+
+        <section class="section" id="section-tournaments" style="display:none">
+            <div class="section-header">
+                <div class="section-title">All Tournaments</div>
+            </div>
+            <div class="match-grid" id="tournamentsContainer"></div>
+        </section>
+    </main>
+
+    <script>
+        const initialSection = '{{ initial_section or "live" }}';
+
+        function inferFormatFromOvers(scoreA, scoreB) {
+            function oversOf(s) {
+                const m = (s || '').match(/\(([^)]+)\)/);
+                if (!m) return NaN;
+                const ov = parseFloat((m[1] || '').match(/\d+(?:\.\d+)?/)?.[0] || '');
+                return isNaN(ov) ? NaN : ov;
+            }
+            const oa = oversOf(scoreA);
+            const ob = oversOf(scoreB);
+            const ov = isNaN(oa) ? ob : isNaN(ob) ? oa : Math.max(oa, ob);
+            if (!isNaN(ov)) {
+                if (ov <= 20.1) return 'T20';
+                if (ov <= 50.1) return 'ODI';
+                return 'Test';
+            }
+            return '';
+        }
+
+        function renderSkeletonCards(container, count = 6) {
+            const card = () => `
+                <div class="match-card" tabindex="0">
+                    <div class="match-header skeleton" style="height:40px"></div>
+                    <div class="match-teams">
+                        <div class="team"><div class="team-logo skeleton"></div><div class="team-name skeleton" style="height:14px; width:60%"></div><div class="team-score skeleton" style="height:14px; width:70px"></div></div>
+                        <div class="team"><div class="team-logo skeleton"></div><div class="team-name skeleton" style="height:14px; width:60%"></div><div class="team-score skeleton" style="height:14px; width:70px"></div></div>
+                    </div>
+                    <div class="match-info skeleton" style="height:40px"></div>
+                </div>`;
+            container.innerHTML = new Array(Math.max(1, count)).fill(0).map(card).join('');
+        }
+
+        function renderTournamentSkeletonCards(container, count = 6) {
+            const card = () => `
+                <div class="match-card tournament-card" tabindex="0">
+                    <div class="match-header">
+                        <div class="tournament-info">
+                            <div class="team-logo skeleton" style="width:48px; height:48px; border-radius:12px;"></div>
+                            <div class="tournament-details" style="flex:1;">
+                                <div class="tournament-title skeleton" style="height:20px; width:80%; margin-bottom:8px;"></div>
+                                <div class="tournament-meta">
+                                    <div class="meta-badge skeleton" style="height:24px; width:60px;"></div>
+                                    <div class="meta-badge skeleton" style="height:24px; width:40px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tournament-stats">
+                        <div class="stat-item">
+                            <div class="stat-value skeleton" style="height:24px; width:30px;"></div>
+                            <div class="stat-label skeleton" style="height:12px; width:25px;"></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value skeleton" style="height:24px; width:30px;"></div>
+                            <div class="stat-label skeleton" style="height:12px; width:40px;"></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value skeleton" style="height:24px; width:30px;"></div>
+                            <div class="stat-label skeleton" style="height:12px; width:35px;"></div>
+                        </div>
+                    </div>
+                </div>`;
+            container.innerHTML = new Array(Math.max(1, count)).fill(0).map(card).join('');
+        }
+
+        function escapeHtml(str) {
+            return (str || '').toString().replace(/[&<>"']/g, function(m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m]); });
+        }
+        function formatScoreDisplay(raw) {
+            const txt = (raw || '').toString().trim();
+            if (!txt || txt === '-') return '<span class="score-value">—</span>';
+            const m = txt.match(/^([^()]+)(?:\s*\(([^)]+)\))?/);
+            const main = m && m[1] ? m[1].trim() : txt;
+            let overs = '';
+            if (m && m[2]) {
+                const ov = m[2].match(/([0-9]+(?:\.[0-9])?)/);
+                overs = ov ? ov[1] : m[2].trim();
+            }
+            return `<span class="score-value">${escapeHtml(main)}</span>${overs ? ` <span class=\"overs\">(${escapeHtml(overs)})</span>` : ''}`;
+        }
+
+        function setActive(section) {
+            ['live','upcoming','previous','tournaments'].forEach(s => {
+                const element = document.getElementById(`section-${s}`);
+                if (element) element.style.display = (s === section) ? 'block' : 'none';
+                const pill = document.getElementById(`pill-${s}`);
+                if (pill) pill.classList.toggle('active', s === section);
+            });
+        }
+
+        async function getLiveScores() {
+            const container = document.getElementById('liveMatchesContainer');
+            renderSkeletonCards(container, 6);
+            try {
+                const res = await fetch('/api/live-matches');
+                const data = await res.json();
+                const list = Array.isArray(data.matches) ? data.matches : (Array.isArray(data.items) ? data.items : []);
+                document.getElementById('count-live').textContent = list.length || 0;
+                if (!list.length) { container.innerHTML = '<div>No live matches</div>'; return; }
+                container.innerHTML = list.map(match => {
+                    const tA = match.teama || {}, tB = match.teamb || {};
+                    const team1Name = (tA.name || tA.short_name) || 'Team 1';
+                    const team2Name = (tB.name || tB.short_name) || 'Team 2';
+                    const team1Logo = tA.logo_url || tA.thumb_url || '';
+                    const team2Logo = tB.logo_url || tB.thumb_url || '';
+                    const mid = match.match_id || match.mid || match.id || '';
+                    let team1Score = tA.scores_full || tA.scores || '-';
+                    let team2Score = tB.scores_full || tB.scores || '-';
+                    const tournament = (match.competition && match.competition.title) || match.tournament || 'International Match';
+                    const statusStr = match.status_str || match.status || '';
+                    const statusNote = match.status_note || '';
+                    const isDls = /DLS|D\/L/i.test(statusStr);
+                    let fmt = (/t20/i.test(tournament) ? 'T20' : /odi/i.test(tournament) ? 'ODI' : /test/i.test(tournament) ? 'Test' : '');
+                    if (!fmt) fmt = inferFormatFromOvers(team1Score, team2Score);
+                    const venue = (match.venue && (match.venue.name || match.venue.location)) || '';
+                    // Reorder to show current batting team first, if detectable (* in score or overs progressing)
+                    const aLive = /(\*)|\((?:[0-9]+(?:\.[0-9])?)\)/.test(team1Score || '');
+                    const bLive = /(\*)|\((?:[0-9]+(?:\.[0-9])?)\)/.test(team2Score || '');
+                    let left = {name: team1Name, logo: team1Logo, score: team1Score};
+                    let right = {name: team2Name, logo: team2Logo, score: team2Score};
+                    if (bLive && !aLive) {
+                        left = {name: team2Name, logo: team2Logo, score: team2Score};
+                        right = {name: team1Name, logo: team1Logo, score: team1Score};
+                    }
+                    return `
+                    <div class="match-card" data-mid="${mid}" data-from="live">
+                        <div class="match-header">
+                            <div class="match-tournament"><i class="fas fa-trophy"></i> ${escapeHtml(tournament)}</div>
+                            <div style="display:flex;align-items:center;color:#ff5252;font-weight:700"><span style="width:8px;height:8px;background:#ff5252;border-radius:50%;display:inline-block;margin-right:8px"></span>LIVE</div>
+                            ${isDls || fmt ? `<div class=\"meta-row\">${fmt ? `<span class=\"meta-badge\">${fmt}</span>` : ''}${isDls ? `<span class=\"meta-badge\">D/L Method</span>` : ''}</div>` : ''}
+                        </div>
+                        <div class="match-teams">
+                            <div class="team">
+                                <div class="team-logo" style="${left.logo ? `background-image:url(${left.logo});background-size:cover;background-position:center;` : ''}">${left.logo ? '' : left.name.substring(0,3)}</div>
+                                <div class="team-name">${escapeHtml(left.name)}</div>
+                                <div class="team-score">${formatScoreDisplay(left.score)}</div>
+                            </div>
+                            <div class="team">
+                                <div class="team-logo" style="${right.logo ? `background-image:url(${right.logo});background-size:cover;background-position:center;` : ''}">${right.logo ? '' : right.name.substring(0,3)}</div>
+                                <div class="team-name">${escapeHtml(right.name)}</div>
+                                <div class="team-score">${formatScoreDisplay(right.score)}</div>
+                            </div>
+                        </div>
+                        <div class="match-info">${statusNote ? escapeHtml(statusNote) : escapeHtml(venue)}</div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div>Error loading live matches</div>';
+            }
+        }
+
+        async function loadUpcomingMatches() {
+            const container = document.getElementById('upcomingMatchesContainer');
+            renderSkeletonCards(container, 6);
+            try {
+                const res = await fetch('/api/upcoming-matches?grouped=0');
+                const data = await res.json();
+                let list = Array.isArray(data.matches) ? data.matches : (Array.isArray(data.items) ? data.items : []);
+                const qs = new URLSearchParams(window.location.search);
+                const cidFilter = qs.get('cid');
+                if (cidFilter) {
+                    list = list.filter(m => String((m.competition||{}).cid || '') === String(cidFilter));
+                }
+                
+                document.getElementById('count-upcoming').textContent = list.length || 0;
+                if (!list.length) { container.innerHTML = '<div>No upcoming matches</div>'; return; }
+                container.innerHTML = list.map(match => {
+                    const tA = match.teama || {}, tB = match.teamb || {};
+                    const team1Name = (tA.name || tA.short_name) || 'Team 1';
+                    const team2Name = (tB.name || tB.short_name) || 'Team 2';
+                    const team1Logo = tA.logo_url || tA.thumb_url || '';
+                    const team2Logo = tB.logo_url || tB.thumb_url || '';
+                    const mid = match.match_id || match.mid || match.id || '';
+                    const tournament = (match.competition && match.competition.title) || match.tournament || 'Upcoming Match';
+                    const matchTime = match.date_start || match.match_time || match.date || '';
+                    const statusStr = match.status_str || match.status || '';
+                    const statusNote = match.status_note || '';
+                    const isDls = /DLS|D\/L/i.test(statusStr);
+                    // For upcoming, we usually can't infer from overs, rely on tournament text only
+                    const fmt = (/t20/i.test(tournament) ? 'T20' : /odi/i.test(tournament) ? 'ODI' : /test/i.test(tournament) ? 'Test' : '');
+                    return `
+                    <div class="match-card" data-mid="${mid}" data-from="upcoming">
+                        <div class="match-header">
+                            <div class="match-tournament"><i class="fas fa-calendar"></i> ${escapeHtml(tournament)}</div>
+                            <div class="status-chip status-scheduled"><i class="fas fa-clock"></i> Scheduled</div>
+                            ${isDls || fmt ? `<div class=\"meta-row\">${fmt ? `<span class=\"meta-badge\">${fmt}</span>` : ''}${isDls ? `<span class=\"meta-badge\">D/L Method</span>` : ''}</div>` : ''}
+                        </div>
+                        <div class="match-teams">
+                            <div class="team">
+                                <div class="team-logo" style="${team1Logo ? `background-image:url(${team1Logo});background-size:cover;background-position:center;` : ''}">${team1Logo ? '' : team1Name.substring(0,3)}</div>
+                                <div class="team-name">${escapeHtml(team1Name)}</div>
+                            </div>
+                            <div class="team">
+                                <div class="team-logo" style="${team2Logo ? `background-image:url(${team2Logo});background-size:cover;background-position:center;` : ''}">${team2Logo ? '' : team2Name.substring(0,3)}</div>
+                                <div class="team-name">${escapeHtml(team2Name)}</div>
+                            </div>
+                        </div>
+                        <div class="match-info"><i class="fas fa-clock"></i> ${escapeHtml(matchTime)}${statusNote ? ` • ${escapeHtml(statusNote)}` : ''}</div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div>Error loading upcoming matches</div>';
+            }
+        }
+
+        async function loadPreviousMatches() {
+            const container = document.getElementById('previousMatchesContainer');
+            renderSkeletonCards(container, 6);
+            try {
+                const res = await fetch('/api/recent-matches');
+                const data = await res.json();
+                const list = Array.isArray(data.matches) ? data.matches : (Array.isArray(data.items) ? data.items : []);
+                document.getElementById('count-previous').textContent = list.length || 0;
+                if (!list.length) { container.innerHTML = '<div>No recent matches</div>'; return; }
+                container.innerHTML = list.map(match => {
+                    const tA = match.teama || {}, tB = match.teamb || {};
+                    const team1Name = (tA.name || tA.short_name) || 'Team 1';
+                    const team2Name = (tB.name || tB.short_name) || 'Team 2';
+                    const team1Logo = tA.logo_url || tA.thumb_url || '';
+                    const team2Logo = tB.logo_url || tB.thumb_url || '';
+                    const mid = match.match_id || match.mid || match.id || '';
+                    const team1Score = tA.scores_full || tA.scores || '-';
+                    const team2Score = tB.scores_full || tB.scores || '-';
+                    const matchTime = match.date_start || match.match_time || '';
+                    const tournament = (match.competition && match.competition.title) || match.tournament || 'Match';
+                    const statusStr = match.status_str || match.status || '';
+                    const statusNote = match.status_note || '';
+                    const isDls = /DLS|D\/L/i.test(statusStr);
+                    let fmt = (/t20/i.test(tournament) ? 'T20' : /odi/i.test(tournament) ? 'ODI' : /test/i.test(tournament) ? 'Test' : '');
+                    if (!fmt) fmt = inferFormatFromOvers(team1Score, team2Score);
+                    let resultText = '';
+                    let resultClass = '';
+                    try {
+                        const aParts = (team1Score+'').match(/(\d+)\/(\d+)?(?:.*?\(([^)]+)\))?/);
+                        const bParts = (team2Score+'').match(/(\d+)\/(\d+)?(?:.*?\(([^)]+)\))?/);
+                        const aRuns = aParts ? parseInt(aParts[1]||'0') : 0;
+                        const aWkts = aParts && aParts[2] ? parseInt(aParts[2]||'0') : undefined;
+                        const aOvers = aParts && aParts[3] ? aParts[3] : '';
+                        const bRuns = bParts ? parseInt(bParts[1]||'0') : 0;
+                        const bWkts = bParts && bParts[2] ? parseInt(bParts[2]||'0') : undefined;
+                        const bOvers = bParts && bParts[3] ? bParts[3] : '';
+
+                        if (aRuns && bRuns) {
+                            if (aRuns > bRuns) {
+                                // Team 1 wins — likely defending. Margin by runs.
+                                resultText = `${escapeHtml(team1Name)} won by ${(aRuns - bRuns)} runs`;
+                                resultClass = 'result-win-team1';
+                            } else if (bRuns > aRuns) {
+                                // Team 2 wins — likely chasing. Prefer wickets remaining when we know wickets.
+                                if (typeof bWkts === 'number') {
+                                    const wicketsRemaining = Math.max(1, 10 - bWkts);
+                                    resultText = `${escapeHtml(team2Name)} won by ${wicketsRemaining} wicket${wicketsRemaining === 1 ? '' : 's'}`;
+                                } else {
+                                    resultText = `${escapeHtml(team2Name)} won by ${(bRuns - aRuns)} runs`;
+                                }
+                                resultClass = 'result-win-team2';
+                            }
+                        }
+                    } catch (_) {}
+                    return `
+                        <div class="match-card" data-mid="${mid}" data-from="previous">
+                            <div class="match-header">
+                                <div class="match-tournament"><i class="fas fa-trophy"></i> ${escapeHtml(tournament)}</div>
+                                <div class="status-chip status-finished"><i class="fas fa-check-circle"></i> Finished</div>
+                                ${isDls || fmt ? `<div class=\"meta-row\">${fmt ? `<span class=\"meta-badge\">${fmt}</span>` : ''}${isDls ? `<span class=\"meta-badge\">D/L Method</span>` : ''}</div>` : ''}
+                            </div>
+                            <div class="match-teams">
+                                <div class="team">
+                                    <div class="team-logo" style="${team1Logo ? `background-image:url(${team1Logo});background-size:cover;background-position:center;` : ''}">${team1Logo ? '' : team1Name.substring(0,3)}</div>
+                                    <div class="team-name">${escapeHtml(team1Name)}</div>
+                                    <div class="team-score">${formatScoreDisplay(team1Score)}</div>
+                                </div>
+                                <div class="team">
+                                    <div class="team-logo" style="${team2Logo ? `background-image:url(${team2Logo});background-size:cover;background-position:center;` : ''}">${team2Logo ? '' : team2Name.substring(0,3)}</div>
+                                    <div class="team-name">${escapeHtml(team2Name)}</div>
+                                    <div class="team-score">${formatScoreDisplay(team2Score)}</div>
+                                </div>
+                            </div>
+                            <div class="match-info"><i class="fas fa-clock"></i> ${escapeHtml(matchTime)}${statusNote ? ` • ${escapeHtml(statusNote)}` : ''}${resultText ? `<div class=\"result-line ${resultClass}\">${resultText}</div>` : ''}</div>
+                        </div>`;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div>Error loading previous matches</div>';
+            }
+        }
+
+        // --- Tournaments loader ---
+        async function loadTournaments() {
+            const container = document.getElementById('tournamentsContainer');
+            if (!container) return;
+            renderTournamentSkeletonCards(container, 6);
+            try {
+                const res = await fetch('/api/tournaments');
+                const data = await res.json();
+                const list = Array.isArray(data.tournaments) ? data.tournaments : [];
+                const countEl = document.getElementById('count-tournaments');
+                if (countEl) countEl.textContent = list.length || 0;
+
+                const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+                const filtered = q
+                    ? list.filter(t => (t.title||'').toLowerCase().includes(q) || (t.abbr||'').toLowerCase().includes(q))
+                    : list;
+
+                if (!filtered.length) { container.innerHTML = '<div class="match-card">No tournaments</div>'; return; }
+
+                container.innerHTML = filtered.map(t => {
+                    const c = t.counts || {live:0,upcoming:0,previous:0};
+                    const fmts = (t.formats || []).map(f => `<span class="meta-badge">${f}</span>`).join('');
+                    const season = t.season ? `<span class="meta-badge">${t.season}</span>` : '';
+                    const logo = t.logo || '';
+                    const abbr = (t.abbr || (t.title||'').slice(0,3)).toUpperCase();
+
+                    return `
+                        <a class="match-card tournament-card" data-cid="${t.cid}" href="/tournament/${encodeURIComponent(t.cid)}" title="Open tournament">
+                            <div class="match-header">
+                                <div class="tournament-info">
+                                    <div class="team-logo" style="${logo ? `background-image:url('${logo}');` : ''}">
+                                        ${logo ? '' : '<i class="fas fa-trophy"></i>'}
+                                    </div>
+                                    <div class="tournament-details">
+                                        <div class="tournament-title">${escapeHtml(t.title || 'Series')}</div>
+                                        <div class="tournament-meta">
+                                            ${season} ${fmts}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tournament-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value" style="color: #ff5252;">${c.live}</div>
+                                    <div class="stat-label">Live</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" style="color: #ff9e7d;">${c.upcoming}</div>
+                                    <div class="stat-label">Upcoming</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" style="color: #22c55e;">${c.previous}</div>
+                                    <div class="stat-label">Finished</div>
+                                </div>
+                            </div>
+                        </a>`;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="match-card">Error loading tournaments</div>';
+            }
+        }
+
+        // Re-filter tournaments when typing in the global search (if visible)
+        document.getElementById('searchInput')?.addEventListener('input', () => {
+            if (document.getElementById('section-tournaments')?.style.display !== 'none') {
+                loadTournaments();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // set active section based on server arg
+            const section = (initialSection || 'live').toLowerCase();
+            setActive(section);
+            // highlight header nav by current path
+            try {
+                const path = window.location.pathname;
+                document.querySelectorAll('.nav-main a.topnav-pill').forEach(a => {
+                    const href = a.getAttribute('href');
+                    if (href && href === path) a.classList.add('active');
+                    if (href === '/' && path === '/') a.classList.add('active');
+                });
+            } catch (_) {}
+            // pre-load data
+            getLiveScores();
+            loadUpcomingMatches();
+            loadPreviousMatches();
+            loadTournaments();
+
+
+            // SSE counts updater
+            try {
+                const sse = new EventSource('/api/stream/live');
+                sse.onmessage = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.data || '{}');
+                        if (data && data.counts) {
+                            document.getElementById('count-live').textContent = data.counts.live ?? 0;
+                            document.getElementById('count-upcoming').textContent = data.counts.upcoming ?? 0;
+                            document.getElementById('count-previous').textContent = data.counts.previous ?? 0;
+                        }
+                    } catch (_) {}
+                };
+            } catch (_) {}
+
+            // Score change highlight
+            const prevScores = new Map();
+            setInterval(() => {
+                document.querySelectorAll('#liveMatchesContainer .match-card').forEach(card => {
+                    const mid = card.getAttribute('data-mid') || '';
+                    const scores = Array.from(card.querySelectorAll('.team-score .score-value')).map(el => el.textContent.trim()).join('|');
+                    const prev = prevScores.get(mid);
+                    if (scores && prev && prev !== scores) {
+                        card.style.transition = 'box-shadow .6s ease';
+                        card.style.boxShadow = '0 0 0 2px rgba(255,107,53,0.45)';
+                        setTimeout(() => { card.style.boxShadow = ''; }, 600);
+                    }
+                    if (scores) prevScores.set(mid, scores);
+                });
+            }, 5000);
+
+            // Nav clicks
+            document.getElementById('pill-live').addEventListener('click', (e) => { e.preventDefault(); setActive('live'); });
+            document.getElementById('pill-upcoming').addEventListener('click', (e) => { e.preventDefault(); setActive('upcoming'); });
+            document.getElementById('pill-previous').addEventListener('click', (e) => { e.preventDefault(); setActive('previous'); });
+
+            // Card navigation to detailed dashboard
+            document.addEventListener('click', (e) => {
+                const card = e.target.closest('.match-card');
+                if (!card) return;
+                const mid = card.getAttribute('data-mid') || '';
+                const source = card.getAttribute('data-from') || '';
+                if (mid) {
+                    const qs = new URLSearchParams();
+                    qs.set('match_id', mid);
+                    if (source) qs.set('source', source);
+                    let path = '/dashboard';
+                    if (source === 'previous') path = '/dashboard/previous';
+                    else if (source === 'upcoming') path = '/dashboard/upcoming';
+                    window.location.href = `${path}?${qs.toString()}`;
+                }
+            });
+        });
+
+        // ===== COMPREHENSIVE THEME INITIALIZATION =====
+        // Apply theme immediately
+        function applyThemeImmediately() {
+            const savedTheme = localStorage.getItem('cricketTheme') || 'dark';
+            if (savedTheme === 'light' && !document.body.classList.contains('light-theme')) {
+                document.body.classList.add('light-theme');
+            }
+            console.log('Theme applied immediately:', savedTheme);
+        }
+
+        // Apply theme right now
+        applyThemeImmediately();
+
+        // Global theme toggle function that can be called from anywhere
+        window.toggleTheme = function() {
+            console.log('Global toggleTheme called');
+            const isLight = document.body.classList.contains('light-theme');
+            document.body.classList.toggle('light-theme');
+            
+            const newTheme = isLight ? 'dark' : 'light';
+            
+            console.log('Global theme changed to:', newTheme);
+            
+            // Save theme preference
+            localStorage.setItem('cricketTheme', newTheme);
+            
+            // Update button icon
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                const icon = themeToggle.querySelector('i');
+                if (icon) {
+                    if (newTheme === 'light') {
+                        icon.className = 'fas fa-sun';
+                        themeToggle.setAttribute('aria-label', 'Switch to Dark Mode');
+                        themeToggle.title = 'Switch to Dark Mode';
+                    } else {
+                        icon.className = 'fas fa-moon';
+                        themeToggle.setAttribute('aria-label', 'Switch to Light Mode');
+                        themeToggle.title = 'Switch to Light Mode';
+                    }
+                }
+            }
+            
+            // Sync with backend
+            fetch('/api/theme', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ theme: newTheme })
+            }).catch(error => {
+                console.log('Theme sync failed:', error);
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Apply theme again on DOM ready
+            const savedTheme = localStorage.getItem('cricketTheme') || 'dark';
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+            }
+            
+            console.log('Scores page DOM ready - theme:', savedTheme);
+            
+            // Set up theme toggle functionality with multiple attempts
+            function setupThemeToggle() {
+                const themeToggle = document.getElementById('themeToggle');
+                if (!themeToggle) {
+                    console.log('Theme toggle button not found, retrying...');
+                    setTimeout(setupThemeToggle, 500);
+                    return;
+                }
+
+                // Remove any existing event listeners by cloning the element
+                const newThemeToggle = themeToggle.cloneNode(true);
+                themeToggle.parentNode.replaceChild(newThemeToggle, themeToggle);
+
+                // Add fresh event listener
+                newThemeToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    console.log('Theme toggle clicked!');
+                    
+                    const isLight = document.body.classList.contains('light-theme');
+                    document.body.classList.toggle('light-theme');
+                    
+                    const newTheme = isLight ? 'dark' : 'light';
+                    
+                    console.log('Theme changed to:', newTheme);
+                    
+                    // Save theme preference
+                    localStorage.setItem('cricketTheme', newTheme);
+                    
+                    // Update button icon
+                    const icon = newThemeToggle.querySelector('i');
+                    if (icon) {
+                        if (newTheme === 'light') {
+                            icon.className = 'fas fa-sun';
+                            newThemeToggle.setAttribute('aria-label', 'Switch to Dark Mode');
+                            newThemeToggle.title = 'Switch to Dark Mode';
+                        } else {
+                            icon.className = 'fas fa-moon';
+                            newThemeToggle.setAttribute('aria-label', 'Switch to Light Mode');
+                            newThemeToggle.title = 'Switch to Light Mode';
+                        }
+                    }
+                    
+                    // Sync with backend
+                    fetch('/api/theme', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ theme: newTheme })
+                    }).catch(error => {
+                        console.log('Theme sync failed:', error);
+                    });
+                });
+
+                console.log('Theme toggle setup complete');
+            }
+
+            // Try to setup theme toggle immediately and with retries
+            setupThemeToggle();
+        });
+
+        // Also apply theme on window load as backup
+        window.addEventListener('load', function() {
+            const savedTheme = localStorage.getItem('cricketTheme') || 'dark';
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+            }
+            console.log('Window load - theme applied:', savedTheme);
+        });
+    </script>
+    
+    <script src="/static/header.js" defer></script>
+</body>
+</html>
+
+

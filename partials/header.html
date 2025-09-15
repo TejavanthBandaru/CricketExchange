@@ -1,0 +1,324 @@
+<!-- partials/header.html -->
+<header class="site-header" role="banner">
+  <div class="container header-container">
+    <a class="logo" href="/">
+      <span class="logo-icon"><i class="fa-solid fa-cricket-bat-ball"></i></span>
+      <span class="logo-text">
+        <h1>Cricket Exchange</h1>
+        <span>THE FUTURE OF CRICKET</span>
+      </span>
+    </a>
+
+    <!-- A11y hamburger -->
+    <button class="menu-toggle"
+            aria-controls="mainnav"
+            aria-expanded="false"
+            aria-label="Open menu">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <nav id="mainnav" class="nav-main" role="navigation" aria-label="Primary">
+      <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
+      <a class="nav-link" href="/live"><i class="fas fa-bolt"></i> Live</a>
+      <a class="nav-link" href="/upcoming"><i class="fas fa-calendar"></i> Upcoming</a>
+      <a class="nav-link" href="/previous"><i class="fas fa-rotate-left"></i> Previous</a>
+      <a class="nav-link" href="/tournaments"><i class="fas fa-trophy"></i> Tournaments</a>
+      <!-- disable until ready -->
+      <a class="nav-link nav-link--disabled" href="#" aria-disabled="true" tabindex="-1" title="Coming soon">
+        <i class="fas fa-chart-line"></i> Analytics
+      </a>
+    </nav>
+
+    <div class="user-actions">
+      <button class="action-btn" id="search-toggle" aria-label="Search"><i class="fas fa-magnifying-glass"></i></button>
+      <button class="action-btn" aria-label="Notifications">
+        <i class="fas fa-bell"></i><span class="notification-badge">5</span>
+      </button>
+      <button class="action-btn" id="themeToggle" aria-label="Toggle Theme" title="Toggle Dark/Light Mode">
+        <i class="fas fa-moon"></i>
+      </button>
+      <button class="action-btn" aria-label="Profile"><i class="fas fa-user"></i></button>
+    </div>
+  </div>
+</header>
+
+<!-- Search Modal -->
+<div id="search-modal" class="search-modal" style="display: none;">
+  <div class="search-modal-content">
+    <div class="search-header">
+      <input type="text" id="search-input" placeholder="Search teams, series, or matches..." autocomplete="off">
+      <button id="search-close" class="search-close" aria-label="Close search">&times;</button>
+    </div>
+    <div id="search-results" class="search-results">
+      <div class="search-placeholder">Start typing to search...</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Uses your existing CSS variables if present; adds only what we need */
+  .site-header{background: rgba(10,30,45,.95);backdrop-filter: blur(10px);border-bottom:1px solid var(--card-border,rgba(255,255,255,.15));position:sticky;top:0;z-index:1000}
+  .header-container{display:flex;align-items:center;justify-content:space-between;gap:100px;flex-wrap:nowrap;padding:15px 0;min-height:80px;width:100%;max-width:100%}
+  .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;flex-shrink:0;max-width:320px;overflow:visible;min-width:280px}
+  .logo-icon{width:40px;height:40px;border-radius:50%;background:var(--accent,#ff6b35);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;font-size:18px;font-weight:bold}
+  .logo-text h1{font:800 18px/1.2 'Montserrat',sans-serif;background:linear-gradient(90deg,#ff9a9e,#fad0c4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;min-width:200px}
+  .logo-text span{font-size:8px;letter-spacing:0.8px;opacity:.8;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;min-width:200px}
+  .nav-main{display:flex;flex-wrap:nowrap;gap:8px;margin:0;flex:1;justify-content:center;min-width:0;margin-left:80px}
+  .nav-link{padding:10px 16px;border-radius:7px;text-decoration:none;color:var(--light,#f0f6ff);display:inline-flex;align-items:center;gap:6px;border:1px solid var(--card-border,rgba(255,255,255,.12));background:rgba(255,255,255,.08);font-weight:600;font-size:14px;transition:all 0.3s ease;min-width:70px;justify-content:center;flex-shrink:0}
+  .nav-link:hover{color:var(--accent,#ff6b35);border-color:rgba(255,107,53,.5);background:rgba(255,107,53,.15);transform:translateY(-1px);box-shadow:0 4px 12px rgba(255,107,53,.2)}
+  .nav-link.active{color:var(--accent,#ff6b35);border-color:rgba(255,107,53,.5);background:rgba(255,107,53,.2);font-weight:700;box-shadow:0 2px 8px rgba(255,107,53,.3)}
+  .nav-link--disabled{opacity:.55;pointer-events:none}
+  .user-actions{display:flex;gap:10px;flex-shrink:0;min-width:150px;justify-content:flex-end}
+  .action-btn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--card-border,rgba(255,255,255,.12));display:flex;align-items:center;justify-content:center;position:relative}
+  .notification-badge{position:absolute;right:0;top:0;transform:translate(25%,-35%);background:#e74c3c;color:#fff;border-radius:999px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px}
+
+  /* Responsive Design */
+  @media (max-width: 1200px) {
+    .logo-text h1 { font-size: 16px; min-width: 180px; }
+    .logo-text span { font-size: 7px; min-width: 180px; }
+    .logo { max-width: 280px; min-width: 240px; }
+    .nav-link { padding: 8px 14px; font-size: 13px; min-width: 65px; }
+    .nav-main { margin-left: 70px; }
+    .header-container { gap: 90px; }
+    .logo-icon { width: 36px; height: 36px; font-size: 16px; }
+  }
+
+  @media (max-width: 992px) {
+    .header-container { gap: 80px; }
+    .logo { max-width: 260px; min-width: 220px; }
+    .logo-text h1 { font-size: 15px; min-width: 160px; }
+    .logo-text span { font-size: 6px; min-width: 160px; }
+    .nav-main { gap: 6px; margin-left: 60px; }
+    .nav-link { padding: 7px 12px; font-size: 12px; min-width: 60px; }
+    .logo-icon { width: 32px; height: 32px; font-size: 14px; }
+  }
+
+  @media (max-width: 768px) {
+    .header-container { justify-content: space-between; gap: 50px; }
+    .logo { max-width: 200px; min-width: 180px; }
+    .logo-text h1 { font-size: 14px; min-width: 140px; }
+    .logo-text span { font-size: 5px; min-width: 140px; }
+    .nav-main { display: none; }
+    .user-actions { min-width: 90px; }
+    .logo-icon { width: 28px; height: 28px; font-size: 12px; }
+  }
+
+  /* Hamburger */
+  .menu-toggle{display:none;border:1px solid var(--card-border,rgba(255,255,255,.12));background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:8px 12px;cursor:pointer}
+  .menu-toggle i{font-size:18px}
+
+  /* Focus visible for keyboard users */
+  a:focus-visible, button:focus-visible { outline:2px solid var(--accent,#ff6b35); outline-offset:2px; }
+
+  /* Mobile behavior */
+  @media (max-width:768px){
+    .menu-toggle{display:inline-flex;align-items:center}
+    .nav-main{display:none;flex-direction:column;width:100%}
+    .nav-main.open{display:flex}
+  }
+
+  /* Search Modal */
+  .search-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding-top:100px}
+  .search-modal-content{background:var(--card-bg,rgba(12,35,50,0.95));border:1px solid var(--card-border,rgba(255,255,255,0.15));border-radius:12px;width:90%;max-width:600px;max-height:70vh;overflow:hidden;backdrop-filter:blur(10px)}
+  .search-header{display:flex;align-items:center;padding:16px;border-bottom:1px solid var(--card-border,rgba(255,255,255,0.15))}
+  .search-header input{flex:1;background:transparent;border:none;color:var(--light,#f0f6ff);font-size:16px;outline:none;padding:8px 0}
+  .search-header input::placeholder{color:rgba(255,255,255,0.6)}
+  .search-close{background:none;border:none;color:var(--light,#f0f6ff);font-size:24px;cursor:pointer;padding:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background 0.2s}
+  .search-close:hover{background:rgba(255,255,255,0.1)}
+  .search-results{max-height:400px;overflow-y:auto;padding:8px 0}
+  .search-result{display:block;padding:12px 16px;color:var(--light,#f0f6ff);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.05);transition:background 0.2s}
+  .search-result:hover{background:rgba(255,255,255,0.05)}
+  .search-result-title{font-weight:600;margin-bottom:4px}
+  .search-result-meta{font-size:14px;opacity:0.7}
+  .search-placeholder{text-align:center;padding:40px 20px;color:rgba(255,255,255,0.6);font-style:italic}
+  .search-loading{text-align:center;padding:20px;color:var(--accent,#ff6b35)}
+
+  /* Light Theme Styles for Header */
+  body.light-theme .site-header {
+    background: rgba(248, 250, 252, 0.95);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  body.light-theme .logo-text h1 {
+    background: linear-gradient(90deg, #ff6b35, #ff9e6d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  body.light-theme .nav-link {
+    color: #2d3748;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+  }
+
+  body.light-theme .nav-link:hover {
+    color: #ff6b35;
+    border-color: rgba(255, 107, 53, 0.5);
+    background: rgba(255, 107, 53, 0.15);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+  }
+
+  body.light-theme .nav-link.active {
+    color: #ff6b35;
+    border-color: rgba(255, 107, 53, 0.5);
+    background: rgba(255, 107, 53, 0.2);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+  }
+
+  body.light-theme .action-btn {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #4a5568;
+  }
+
+  body.light-theme .action-btn:hover {
+    background: rgba(255, 107, 53, 0.1);
+    border-color: rgba(255, 107, 53, 0.3);
+    color: #ff6b35;
+  }
+
+  body.light-theme .menu-toggle {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+    color: #4a5568;
+  }
+
+  body.light-theme .search-modal-content {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  body.light-theme .search-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  body.light-theme .search-header input {
+    color: #1a202c;
+  }
+
+  body.light-theme .search-header input::placeholder {
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  body.light-theme .search-close {
+    color: #4a5568;
+  }
+
+  body.light-theme .search-result {
+    color: #1a202c;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  body.light-theme .search-result:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+</style>
+
+<script>
+// Theme toggle functionality for header - prevent multiple initializations
+if (!window.themeInitialized) {
+  window.themeInitialized = true;
+  
+  // Apply theme immediately if available
+  function applyThemeImmediately() {
+    const savedTheme = localStorage.getItem('cricketTheme') || 'dark';
+    if (savedTheme === 'light' && !document.body.classList.contains('light-theme')) {
+      document.body.classList.add('light-theme');
+    }
+  }
+
+  // Apply theme as soon as possible
+  applyThemeImmediately();
+
+  // Also apply theme on window load as backup
+  window.addEventListener('load', applyThemeImmediately);
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const themeToggle = document.getElementById('themeToggle');
+    if (!themeToggle) {
+      console.warn('Theme toggle button not found');
+      return;
+    }
+
+    // Initialize theme on page load
+    const savedTheme = localStorage.getItem('cricketTheme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light-theme');
+    }
+    updateThemeToggleButton(savedTheme);
+
+    // Remove any existing event listeners
+    themeToggle.replaceWith(themeToggle.cloneNode(true));
+    const newThemeToggle = document.getElementById('themeToggle');
+
+    // Theme toggle functionality - use global function if available
+    newThemeToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      // Try to use global function first
+      if (typeof window.toggleTheme === 'function') {
+        console.log('Using global toggleTheme function');
+        window.toggleTheme();
+        return;
+      }
+      
+      // Fallback to local implementation
+      const isLight = document.body.classList.contains('light-theme');
+      document.body.classList.toggle('light-theme');
+      
+      const newTheme = isLight ? 'dark' : 'light';
+      
+      console.log('Theme changed to:', newTheme);
+      
+      // Save theme preference locally
+      localStorage.setItem('cricketTheme', newTheme);
+      
+      // Sync with backend
+      syncThemeWithBackend(newTheme);
+      
+      // Update theme toggle button
+      updateThemeToggleButton(newTheme);
+    });
+
+    async function syncThemeWithBackend(theme) {
+      try {
+        const response = await fetch('/api/theme', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ theme: theme })
+        });
+        if (!response.ok) {
+          console.warn('Theme sync failed:', response.status);
+        }
+      } catch (error) {
+        console.log('Theme sync with backend failed:', error);
+      }
+    }
+
+    function updateThemeToggleButton(theme) {
+      const icon = newThemeToggle.querySelector('i');
+      if (icon) {
+        if (theme === 'light') {
+          icon.className = 'fas fa-sun';
+          newThemeToggle.setAttribute('aria-label', 'Switch to Dark Mode');
+          newThemeToggle.title = 'Switch to Dark Mode';
+        } else {
+          icon.className = 'fas fa-moon';
+          newThemeToggle.setAttribute('aria-label', 'Switch to Light Mode');
+          newThemeToggle.title = 'Switch to Light Mode';
+        }
+      }
+    }
+  });
+
+  // Also apply theme on window load as backup
+  window.addEventListener('load', applyThemeImmediately);
+}
+</script>

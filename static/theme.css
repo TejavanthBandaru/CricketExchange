@@ -1,0 +1,212 @@
+/* ===== COMPREHENSIVE DARK MODE THEME SYSTEM ===== */
+
+/* Dark Mode (Default) - Already defined in templates */
+body {
+    --primary: #1c5373;
+    --accent: #ff6b35;
+    --accent-light: #ff9e7d;
+    --light: #ffffff;
+    --dark: #0a1929;
+    --darker: #061220;
+    --card-bg: rgba(28, 83, 115, 0.15);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text-color: #ffffff;
+}
+
+/* Light Mode Theme Variables */
+body.light-theme {
+    --primary: #1e40af;
+    --accent: #ff6b35;
+    --accent-light: #ff9e7d;
+    --light: #1a202c;
+    --dark: #f8fafc;
+    --darker: #e2e8f0;
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --card-border: rgba(0, 0, 0, 0.1);
+    --text-color: #1a202c;
+}
+
+/* Global Light Theme Styles */
+body.light-theme {
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0) !important;
+    color: #1a202c !important;
+}
+
+/* Header Light Theme */
+body.light-theme header,
+body.light-theme .site-header {
+    background: rgba(248, 250, 252, 0.95) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light-theme .logo-icon,
+body.light-theme .logo-text h1 {
+    background: linear-gradient(90deg, #ff6b35, #ff9e6d) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+body.light-theme .nav-link,
+body.light-theme .nav-main a {
+    color: #2d3748 !important;
+    border: 1px solid rgba(0, 0, 0, 0.15) !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    font-weight: 600 !important;
+    padding: 12px 18px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    font-size: 15px !important;
+    transition: all 0.3s ease !important;
+    min-width: 80px !important;
+    justify-content: center !important;
+}
+
+body.light-theme .nav-link:hover,
+body.light-theme .nav-main a:hover {
+    color: var(--accent) !important;
+    border-color: rgba(255, 107, 53, 0.5) !important;
+    background: rgba(255, 107, 53, 0.15) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2) !important;
+}
+
+body.light-theme .nav-link.active,
+body.light-theme .nav-main a.active {
+    color: var(--accent) !important;
+    border-color: rgba(255, 107, 53, 0.5) !important;
+    background: rgba(255, 107, 53, 0.2) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3) !important;
+}
+
+body.light-theme .action-btn {
+    background: rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    color: #4a5568 !important;
+}
+
+body.light-theme .action-btn:hover {
+    background: rgba(255, 107, 53, 0.1) !important;
+    border-color: rgba(255, 107, 53, 0.3) !important;
+    color: var(--accent) !important;
+}
+
+/* Theme Toggle Button Enhancement */
+body.light-theme #themeToggle {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    color: #4a5568 !important;
+}
+
+body.light-theme #themeToggle:hover {
+    background: rgba(255, 107, 53, 0.1) !important;
+    border-color: rgba(255, 107, 53, 0.3) !important;
+    color: var(--accent) !important;
+}
+
+/* Cards Light Theme */
+body.light-theme .match-card,
+body.light-theme .player-card,
+body.light-theme .chart-container,
+body.light-theme .card,
+body.light-theme [class*="card"] {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    color: #1a202c !important;
+}
+
+body.light-theme .match-card:hover,
+body.light-theme .player-card:hover,
+body.light-theme .card:hover,
+body.light-theme [class*="card"]:hover {
+    border-color: rgba(255, 107, 53, 0.3) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Text Colors Light Theme */
+body.light-theme .section-title,
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme h4,
+body.light-theme h5,
+body.light-theme h6 {
+    color: #2d3748 !important;
+}
+
+body.light-theme .team-name,
+body.light-theme .player-name,
+body.light-theme .match-tournament {
+    color: #1a202c !important;
+}
+
+body.light-theme .team-score,
+body.light-theme .match-info,
+body.light-theme .meta-badge {
+    color: #4a5568 !important;
+}
+
+/* Status Chips Light Theme */
+body.light-theme .status-chip {
+    color: #1a202c !important;
+}
+
+body.light-theme .status-finished {
+    background: rgba(34, 197, 94, 0.15) !important;
+    color: #166534 !important;
+    border-color: rgba(34, 197, 94, 0.35) !important;
+}
+
+body.light-theme .status-scheduled,
+body.light-theme .status-live {
+    background: rgba(255, 107, 53, 0.15) !important;
+    color: #c2410c !important;
+    border-color: rgba(255, 107, 53, 0.35) !important;
+}
+
+/* Search Light Theme */
+body.light-theme .search,
+body.light-theme input[type="text"],
+body.light-theme input[type="search"] {
+    background: rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    color: #1a202c !important;
+}
+
+body.light-theme .search::placeholder,
+body.light-theme input::placeholder {
+    color: rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Mobile Responsive Light Theme */
+@media (max-width: 768px) {
+    body.light-theme .menu-toggle {
+        border: 1px solid rgba(0, 0, 0, 0.1) !important;
+        background: rgba(255, 255, 255, 0.8) !important;
+        color: #4a5568 !important;
+    }
+}
+
+/* Smooth Transitions */
+body,
+body * {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+/* Theme Toggle Animation */
+#themeToggle {
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+}
+
+#themeToggle:hover {
+    transform: scale(1.05) !important;
+}
+
+#themeToggle:active {
+    transform: scale(0.95) !important;
+}
